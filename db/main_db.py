@@ -36,3 +36,10 @@ def update_task(task_id, new_task = None):
     cursor.execute(queries.update_task, (new_task, task_id))
     conn.commit()
     conn.close()
+
+
+def delete_task_db(task_id: int):
+    with sqlite3.connect(path_db) as conn:
+        cursor = conn.cursor()
+        cursor.execute(queries.delete_task, (task_id,))
+        conn.commit()

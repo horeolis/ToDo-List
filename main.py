@@ -4,10 +4,16 @@ from db import main_db
 
 def main_page(page: ft.Page):
     page.title = "To-Do List"
+
+
     page.theme_mode = "dark"
 
 
     task_list = ft.Column()
+
+
+
+
 
     def view_tasks(task_id, task_text):
         task_field = ft.TextField(value=task_text, expand=True, read_only=True)
@@ -19,6 +25,10 @@ def main_page(page: ft.Page):
         save_button = ft.IconButton(icon=ft.Icons.SAVE, on_click=save_edit)
 
 
+
+
+
+
         def enable_edit(_):
             if task_field.read_only:
                 task_field.read_only = False
@@ -26,7 +36,16 @@ def main_page(page: ft.Page):
                 task_field.read_only = True
         
         edit_button = ft.IconButton(icon=ft.Icons.EDIT, on_click=enable_edit)
-        return ft.Row([task_field, edit_button, save_button])
+
+        def delete_task(_):
+            main_db.delete_task_db(task_id)
+            task_list.controls.remove(row)
+            page.update()
+
+        delete_button = ft.IconButton(icon=ft.Icons.DELETE, on_click=delete_task, icon_color="red")
+
+        row = ft.Row([task_field, edit_button, save_button, delete_button])
+        return row
     
 
 
@@ -37,6 +56,7 @@ def main_page(page: ft.Page):
         if task_input.value and task_input.value.strip():
             task_text = task_input.value.strip()
             task_id = main_db.add_task_db(task=task_text)
+            
             task_list.controls.append(view_tasks(task_id, task_text))
             task_input.value = ""
 
